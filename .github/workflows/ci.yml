@@ -1,0 +1,45 @@
+name: Grilli CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  backend-test:
+    name: Backend Checks & API Tests (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ["20", "22"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --ignore-scripts
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check backend/server.js
+          node --check backend/routes/reservations.js
+          node --check backend/models/Reservation.js
+          node --check backend/config/db.js
+          node --check frontend/assets/js/reservation.js
+          node --check frontend/assets/js/script.js
+
+      - name: Run backend API test suite
+        working-directory: backend
+        run: npm test

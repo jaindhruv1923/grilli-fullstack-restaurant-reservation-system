@@ -1,17 +1,41 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const Reservation = require('../models/Reservation');
+
+const ALLOWED_STATUSES = new Set(['pending', 'confirmed', 'cancelled']);
+
+function normalizeRequiredString(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function handleRouteError(res, error, logLabel) {
+  if (error && (error.name === 'ValidationError' || error.name === 'CastError')) {
+    return res.status(400).json({ message: error.message });
+  }
+  console.error(logLabel, error && error.message ? error.message : error);
+  return res.status(500).json({ message: 'Server error. Please try again later.' });
+}
 
 // POST /api/reservations - create a new table reservation
 router.post('/', async (req, res) => {
   try {
-    const { name, phone, guests, date, time, message } = req.body;
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const name = normalizeRequiredString(body.name);
+    const phone = normalizeRequiredString(body.phone);
+    const date = normalizeRequiredString(body.date);
+    const time = normalizeRequiredString(body.time);
 
     if (!name || !phone || !date || !time) {
       return res.status(400).json({
         message: 'Name, phone, date and time are required.',
       });
     }
+
+    const guests = typeof body.guests === 'string' && body.guests.trim()
+      ? body.guests.trim()
+      : '1-person';
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
 
     const reservation = await Reservation.create({
       name,
@@ -27,8 +51,7 @@ router.post('/', async (req, res) => {
       reservation,
     });
   } catch (error) {
-    console.error('Error creating reservation:', error.message);
-    res.status(500).json({ message: 'Server error. Please try again later.' });
+    handleRouteError(res, error, 'Error creating reservation:');
   }
 });
 
@@ -38,13 +61,16 @@ router.get('/', async (req, res) => {
     const reservations = await Reservation.find().sort({ createdAt: -1 });
     res.json(reservations);
   } catch (error) {
-    console.error('Error fetching reservations:', error.message);
-    res.status(500).json({ message: 'Server error. Please try again later.' });
+    handleRouteError(res, error, 'Error fetching reservations:');
   }
 });
 
 // GET /api/reservations/:id - get a single reservation
 router.get('/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid reservation ID.' });
+  }
+
   try {
     const reservation = await Reservation.findById(req.params.id);
     if (!reservation) {
@@ -52,14 +78,26 @@ router.get('/:id', async (req, res) => {
     }
     res.json(reservation);
   } catch (error) {
-    res.status(500).json({ message: 'Server error. Please try again later.' });
+    handleRouteError(res, error, 'Error fetching reservation:');
   }
 });
 
 // PATCH /api/reservations/:id - update reservation status (confirm/cancel)
 router.patch('/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid reservation ID.' });
+  }
+
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const status = typeof body.status === 'string' ? body.status.trim() : '';
+
+  if (!ALLOWED_STATUSES.has(status)) {
+    return res.status(400).json({
+      message: 'Status must be one of: pending, confirmed, cancelled.',
+    });
+  }
+
   try {
-    const { status } = req.body;
     const reservation = await Reservation.findByIdAndUpdate(
       req.params.id,
       { status },
@@ -70,12 +108,16 @@ router.patch('/:id', async (req, res) => {
     }
     res.json({ message: 'Reservation updated', reservation });
   } catch (error) {
-    res.status(500).json({ message: 'Server error. Please try again later.' });
+    handleRouteError(res, error, 'Error updating reservation:');
   }
 });
 
 // DELETE /api/reservations/:id - delete a reservation
 router.delete('/:id', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(400).json({ message: 'Invalid reservation ID.' });
+  }
+
   try {
     const reservation = await Reservation.findByIdAndDelete(req.params.id);
     if (!reservation) {
@@ -83,7 +125,7 @@ router.delete('/:id', async (req, res) => {
     }
     res.json({ message: 'Reservation deleted' });
   } catch (error) {
-    res.status(500).json({ message: 'Server error. Please try again later.' });
+    handleRouteError(res, error, 'Error deleting reservation:');
   }
 });
 

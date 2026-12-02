@@ -20,12 +20,12 @@ if (reservationForm) {
     const formData = new FormData(reservationForm);
 
     const payload = {
-      name: formData.get('name'),
-      phone: formData.get('phone'),
-      guests: formData.get('person'),
-      date: formData.get('reservation-date'),
-      time: formData.get('time'),
-      message: formData.get('message'),
+      name: String(formData.get('name') || '').trim(),
+      phone: String(formData.get('phone') || '').trim(),
+      guests: String(formData.get('person') || '1-person').trim(),
+      date: String(formData.get('reservation-date') || '').trim(),
+      time: String(formData.get('time') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
     };
 
     if (!payload.name || !payload.phone || !payload.date || !payload.time) {
@@ -44,7 +44,12 @@ if (reservationForm) {
         body: JSON.stringify(payload),
       });
 
-      const result = await response.json();
+      let result = {};
+      try {
+        result = await response.json();
+      } catch {
+        result = {};
+      }
 
       if (response.ok) {
         reservationMsg.textContent = 'Table booked successfully! We will contact you shortly.';
