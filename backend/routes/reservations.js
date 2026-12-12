@@ -52,6 +52,7 @@ router.get('/:id', async (req, res) => {
     }
     res.json(reservation);
   } catch (error) {
+    console.error('Error fetching reservation:', error.message);
     res.status(500).json({ message: 'Server error. Please try again later.' });
   }
 });
@@ -60,6 +61,9 @@ router.get('/:id', async (req, res) => {
 router.patch('/:id', async (req, res) => {
   try {
     const { status } = req.body;
+    if (!status) {
+      return res.status(400).json({ message: 'Status is required.' });
+    }
     const reservation = await Reservation.findByIdAndUpdate(
       req.params.id,
       { status },
@@ -70,6 +74,7 @@ router.patch('/:id', async (req, res) => {
     }
     res.json({ message: 'Reservation updated', reservation });
   } catch (error) {
+    console.error('Error updating reservation:', error.message);
     res.status(500).json({ message: 'Server error. Please try again later.' });
   }
 });
@@ -83,6 +88,7 @@ router.delete('/:id', async (req, res) => {
     }
     res.json({ message: 'Reservation deleted' });
   } catch (error) {
+    console.error('Error deleting reservation:', error.message);
     res.status(500).json({ message: 'Server error. Please try again later.' });
   }
 });

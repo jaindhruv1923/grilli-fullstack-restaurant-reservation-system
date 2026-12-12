@@ -35,7 +35,7 @@ const reservationSchema = new mongoose.Schema(
       default: 'pending',
     },
   },
-  { timestamps: true }
+  { timestamps: true, readConcern: { level: 'majority' }, writeConcern: { w: 'majority', j: true } }
 );
 
 module.exports = mongoose.model('Reservation', reservationSchema);
