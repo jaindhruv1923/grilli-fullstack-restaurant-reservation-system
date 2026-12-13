@@ -39,11 +39,14 @@ describe('Reservation Form Handler', () => {
     require('../frontend/assets/js/reservation.js');
   }
 
-  test('shows validation message if required fields are missing', async () => {
+  function submitForm() {
+    formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  test('shows validation message if required fields are missing', () => {
     loadScript();
 
-    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-    formElement.dispatchEvent(submitEvent);
+    submitForm();
 
     expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
     expect(global.fetch).not.toHaveBeenCalled();
@@ -61,8 +64,7 @@ describe('Reservation Form Handler', () => {
 
     loadScript();
 
-    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-    formElement.dispatchEvent(submitEvent);
+    submitForm();
     await new Promise(process.nextTick);
 
     expect(global.fetch).toHaveBeenCalledWith(
@@ -96,8 +98,7 @@ describe('Reservation Form Handler', () => {
 
     loadScript();
 
-    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-    formElement.dispatchEvent(submitEvent);
+    submitForm();
     await new Promise(process.nextTick);
 
     expect(msgElement.textContent).toBe('Fully booked on this date.');
@@ -112,8 +113,7 @@ describe('Reservation Form Handler', () => {
 
     loadScript();
 
-    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-    formElement.dispatchEvent(submitEvent);
+    submitForm();
     await new Promise(process.nextTick);
 
     expect(msgElement.textContent).toBe('Could not connect to server. Please make sure the backend is running.');

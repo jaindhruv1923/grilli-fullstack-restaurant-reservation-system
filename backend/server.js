@@ -18,7 +18,11 @@ app.use(express.json());
 // API routes
 app.use('/api/reservations', reservationRoutes);
 
-// Health check
+/**
+ * Health check endpoint
+ * @param {express.Request} req - Express request object
+ * @param {express.Response} res - Express response object
+ */
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
@@ -27,7 +31,11 @@ app.get('/api/health', (req, res) => {
 const frontendPath = path.join(__dirname, '..', 'frontend');
 app.use(express.static(frontendPath));
 
-// Any non-API route falls back to the main site (so the site works when opened at any URL)
+/**
+ * Fallback route to serve the frontend SPA
+ * @param {express.Request} req - Express request object
+ * @param {express.Response} res - Express response object
+ */
 app.get('*', (req, res) => {
   res.sendFile(path.join(frontendPath, 'index.html'));
 });
@@ -35,5 +43,5 @@ app.get('*', (req, res) => {
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Grilli server running at http://localhost:${PORT}`);
+  console.log(`Grilli server running at http://localhost:${PORT}`);
 });
