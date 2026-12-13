@@ -13,6 +13,13 @@ const reservationMsg = document.getElementById('reservation-msg');
 
 const API_URL = window.location.origin + '/api/reservations';
 
+const showReservationMsg = (text, color) => {
+  if (reservationMsg) {
+    reservationMsg.textContent = text;
+    reservationMsg.style.color = color;
+  }
+};
+
 if (reservationForm) {
   reservationForm.addEventListener('submit', async function (event) {
     event.preventDefault();
@@ -29,13 +36,11 @@ if (reservationForm) {
     };
 
     if (!payload.name || !payload.phone || !payload.date || !payload.time) {
-      reservationMsg.textContent = 'Please fill your name, phone, date and time.';
-      reservationMsg.style.color = '#f44336';
+      showReservationMsg('Please fill your name, phone, date and time.', '#f44336');
       return;
     }
 
-    reservationMsg.textContent = 'Booking your table...';
-    reservationMsg.style.color = '#e0c08d';
+    showReservationMsg('Booking your table...', '#e0c08d');
 
     try {
       const response = await fetch(API_URL, {
@@ -44,19 +49,16 @@ if (reservationForm) {
         body: JSON.stringify(payload),
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
       if (response.ok) {
-        reservationMsg.textContent = 'Table booked successfully! We will contact you shortly.';
-        reservationMsg.style.color = '#4caf50';
+        showReservationMsg('Table booked successfully! We will contact you shortly.', '#4caf50');
         reservationForm.reset();
       } else {
-        reservationMsg.textContent = result.message || 'Something went wrong. Please try again.';
-        reservationMsg.style.color = '#f44336';
+        showReservationMsg((result && result.message) || 'Something went wrong. Please try again.', '#f44336');
       }
     } catch (error) {
-      reservationMsg.textContent = 'Could not connect to server. Please make sure the backend is running.';
-      reservationMsg.style.color = '#f44336';
+      showReservationMsg('Could not connect to server. Please make sure the backend is running.', '#f44336');
     }
   });
 }
