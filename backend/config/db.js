@@ -1,11 +1,16 @@
 const mongoose = require('mongoose');
 
+/**
+ * Establishes connection to MongoDB database.
+ * @async
+ * @returns {Promise<void>}
+ */
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI);
-    console.log('✅ MongoDB connected successfully');
+    console.log('MongoDB connected successfully');
   } catch (error) {
-    console.error('❌ MongoDB connection failed:', error.message);
+    console.error('MongoDB connection failed:', error.message);
     console.error('   Check that MONGODB_URI in your .env file is correct and MongoDB is running.');
     process.exit(1);
   }
