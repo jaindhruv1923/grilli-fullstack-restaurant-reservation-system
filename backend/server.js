@@ -18,6 +18,10 @@ app.use(express.json());
 // API routes
 app.use('/api/reservations', reservationRoutes);
 
+// Precompute static path join to avoid redundant path calculations on SPA fallback requests
+const frontendPath = path.join(__dirname, '..', 'frontend');
+const indexPath = path.join(frontendPath, 'index.html');
+
 /**
  * Health check endpoint
  * @param {express.Request} req - Express request object
@@ -28,7 +32,6 @@ app.get('/api/health', (req, res) => {
 });
 
 // Serve the frontend (Grilli website) as static files
-const frontendPath = path.join(__dirname, '..', 'frontend');
 app.use(express.static(frontendPath));
 
 /**
@@ -37,7 +40,7 @@ app.use(express.static(frontendPath));
  * @param {express.Response} res - Express response object
  */
 app.get('*', (req, res) => {
-  res.sendFile(path.join(frontendPath, 'index.html'));
+  res.sendFile(indexPath);
 });
 
 const PORT = process.env.PORT || 5000;
