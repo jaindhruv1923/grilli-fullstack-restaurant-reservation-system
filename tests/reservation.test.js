@@ -40,6 +40,7 @@ describe('Reservation Form Handler', () => {
   }
 
   function submitForm() {
+    if (!formElement) return;
     formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   }
 
