@@ -13,6 +13,12 @@ const reservationMsg = document.getElementById('reservation-msg');
 
 const API_URL = window.location.origin + '/api/reservations';
 
+/**
+ * Displays a message in the reservation message container.
+ * @param {string} text - The message text to display.
+ * @param {string} color - The text color for the message.
+ * @returns {void}
+ */
 const showReservationMsg = (text, color) => {
   if (reservationMsg) {
     reservationMsg.textContent = text;
