@@ -2,7 +2,12 @@ const express = require('express');
 const router = express.Router();
 const Reservation = require('../models/Reservation');
 
-// POST /api/reservations - create a new table reservation
+/**
+ * @route POST /api/reservations
+ * @param {import('express').Request} req - Express request object
+ * @param {import('express').Response} res - Express response object
+ * @returns {Promise<void>}
+ */
 router.post('/', async (req, res) => {
   try {
     const { name, phone, guests, date, time, message } = req.body;
@@ -32,7 +37,12 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /api/reservations - list all reservations (for admin/owner use)
+/**
+ * @route GET /api/reservations
+ * @param {import('express').Request} req - Express request object
+ * @param {import('express').Response} res - Express response object
+ * @returns {Promise<void>}
+ */
 router.get('/', async (req, res) => {
   try {
     const reservations = await Reservation.find().sort({ createdAt: -1 });
@@ -43,7 +53,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/reservations/:id - get a single reservation
+/**
+ * @route GET /api/reservations/:id
+ * @param {import('express').Request} req - Express request object
+ * @param {import('express').Response} res - Express response object
+ * @returns {Promise<void>}
+ */
 router.get('/:id', async (req, res) => {
   try {
     const reservation = await Reservation.findById(req.params.id);
@@ -57,7 +72,12 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// PATCH /api/reservations/:id - update reservation status (confirm/cancel)
+/**
+ * @route PATCH /api/reservations/:id
+ * @param {import('express').Request} req - Express request object
+ * @param {import('express').Response} res - Express response object
+ * @returns {Promise<void>}
+ */
 router.patch('/:id', async (req, res) => {
   try {
     const { status } = req.body;
@@ -79,7 +99,12 @@ router.patch('/:id', async (req, res) => {
   }
 });
 
-// DELETE /api/reservations/:id - delete a reservation
+/**
+ * @route DELETE /api/reservations/:id
+ * @param {import('express').Request} req - Express request object
+ * @param {import('express').Response} res - Express response object
+ * @returns {Promise<void>}
+ */
 router.delete('/:id', async (req, res) => {
   try {
     const reservation = await Reservation.findByIdAndDelete(req.params.id);
