@@ -27,6 +27,13 @@ const showReservationMsg = (text, color) => {
 };
 
 if (reservationForm) {
+  /**
+   * Handles the reservation form submission event.
+   * Validates required input fields, sends a JSON payload to the API,
+   * and handles successful responses, validation errors, and network failures.
+   * @param {Event} event - The form submit event.
+   * @returns {Promise<void>}
+   */
   reservationForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 

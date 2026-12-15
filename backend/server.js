@@ -26,6 +26,7 @@ const indexPath = path.join(frontendPath, 'index.html');
  * Health check endpoint
  * @param {express.Request} req - Express request object
  * @param {express.Response} res - Express response object
+ * @returns {void} Responds with JSON containing server status
  */
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
@@ -38,6 +39,7 @@ app.use(express.static(frontendPath));
  * Fallback route to serve the frontend SPA
  * @param {express.Request} req - Express request object
  * @param {express.Response} res - Express response object
+ * @returns {void} Sends the precomputed index.html file for unmatched routes
  */
 app.get('*', (req, res) => {
   res.sendFile(indexPath);

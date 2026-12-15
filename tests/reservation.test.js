@@ -35,10 +35,18 @@ describe('Reservation Form Handler', () => {
     jest.restoreAllMocks();
   });
 
+  /**
+   * Loads the reservation script under test.
+   * @returns {void}
+   */
   function loadScript() {
     require('../frontend/assets/js/reservation.js');
   }
 
+  /**
+   * Dispatches a submit event on the form element.
+   * @returns {void}
+   */
   function submitForm() {
     if (!formElement) return;
     formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
