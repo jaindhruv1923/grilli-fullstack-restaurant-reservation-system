@@ -33,7 +33,7 @@ if (reservationForm) {
    * and handles successful responses, validation errors, and network failures.
    * @param {Event} event - The form submit event.
    * @returns {Promise<void>}
-   */
+ */
   reservationForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 
@@ -48,7 +48,8 @@ if (reservationForm) {
       message: formData.get('message'),
     };
 
-    if (!payload.name || !payload.phone || !payload.date || !payload.time) {
+    const requiredFields = [payload.name, payload.phone, payload.date, payload.time];
+    if (requiredFields.some(field => !field)) {
       showReservationMsg('Please fill your name, phone, date and time.', '#f44336');
       return;
     }

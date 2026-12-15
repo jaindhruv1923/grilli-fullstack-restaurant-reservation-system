@@ -8,6 +8,9 @@ const reservationRoutes = require('./routes/reservations');
 
 const app = express();
 
+// Disable X-Powered-By header for security hygiene
+app.disable('x-powered-by');
+
 // Connect to MongoDB
 connectDB();
 
