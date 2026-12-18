@@ -51,6 +51,19 @@ describe('Reservation Form Handler', () => {
     formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   }
 
+  /**
+   * Populates required form inputs for testing.
+   * @param {string} name
+   * @param {string} phone
+   * @param {string} date
+   * @returns {void}
+   */
+  function fillForm(name, phone, date) {
+    formElement.querySelector('[name="name"]').value = name;
+    formElement.querySelector('[name="phone"]').value = phone;
+    formElement.querySelector('[name="reservation-date"]').value = date;
+  }
+
   test('shows validation message if required fields are missing', () => {
     loadScript();
 
@@ -61,9 +74,7 @@ describe('Reservation Form Handler', () => {
   });
 
   test('submits form payload and displays success message on ok response', async () => {
-    formElement.querySelector('[name="name"]').value = 'John Doe';
-    formElement.querySelector('[name="phone"]').value = '1234567890';
-    formElement.querySelector('[name="reservation-date"]').value = '2026-05-10';
+    fillForm('John Doe', '1234567890', '2026-05-10');
 
     global.fetch.mockResolvedValueOnce({
       ok: true,
@@ -95,9 +106,7 @@ describe('Reservation Form Handler', () => {
   });
 
   test('handles API error response correctly', async () => {
-    formElement.querySelector('[name="name"]').value = 'Jane Doe';
-    formElement.querySelector('[name="phone"]').value = '9876543210';
-    formElement.querySelector('[name="reservation-date"]').value = '2026-05-12';
+    fillForm('Jane Doe', '9876543210', '2026-05-12');
 
     global.fetch.mockResolvedValueOnce({
       ok: false,
@@ -113,9 +122,7 @@ describe('Reservation Form Handler', () => {
   });
 
   test('handles network failure', async () => {
-    formElement.querySelector('[name="name"]').value = 'Alice';
-    formElement.querySelector('[name="phone"]').value = '1112223333';
-    formElement.querySelector('[name="reservation-date"]').value = '2026-05-15';
+    fillForm('Alice', '1112223333', '2026-05-15');
 
     global.fetch.mockRejectedValueOnce(new Error('Network offline'));
 
@@ -125,5 +132,56 @@ describe('Reservation Form Handler', () => {
     await new Promise(process.nextTick);
 
     expect(msgElement.textContent).toBe('Could not connect to server. Please make sure the backend is running.');
+  });
+
+  test('displays default error message when API error response lacks message property', async () => {
+    fillForm('Bob', '5555555555', '2026-06-01');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({})
+    });
+
+    loadScript();
+
+    submitForm();
+    await new Promise(process.nextTick);
+
+    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+  });
+
+  test('handles invalid JSON in error response gracefully', async () => {
+    fillForm('Charlie', '4444444444', '2026-06-02');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => {
+        throw new Error('Invalid JSON');
+      }
+    });
+
+    loadScript();
+
+    submitForm();
+    await new Promise(process.nextTick);
+
+    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+  });
+
+  test('resets the form after successful reservation submission', async () => {
+    fillForm('David', '3333333333', '2026-06-03');
+    const resetSpy = jest.spyOn(formElement, 'reset');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+
+    submitForm();
+    await new Promise(process.nextTick);
+
+    expect(resetSpy).toHaveBeenCalled();
   });
 });
