@@ -133,4 +133,55 @@ describe('Reservation Form Handler', () => {
 
     expect(msgElement.textContent).toBe('Could not connect to server. Please make sure the backend is running.');
   });
+
+  test('displays default error message when API error response lacks message property', async () => {
+    fillForm('Bob', '5555555555', '2026-06-01');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({})
+    });
+
+    loadScript();
+
+    submitForm();
+    await new Promise(process.nextTick);
+
+    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+  });
+
+  test('handles invalid JSON in error response gracefully', async () => {
+    fillForm('Charlie', '4444444444', '2026-06-02');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => {
+        throw new Error('Invalid JSON');
+      }
+    });
+
+    loadScript();
+
+    submitForm();
+    await new Promise(process.nextTick);
+
+    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+  });
+
+  test('resets the form after successful reservation submission', async () => {
+    fillForm('David', '3333333333', '2026-06-03');
+    const resetSpy = jest.spyOn(formElement, 'reset');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+
+    submitForm();
+    await new Promise(process.nextTick);
+
+    expect(resetSpy).toHaveBeenCalled();
+  });
 });
