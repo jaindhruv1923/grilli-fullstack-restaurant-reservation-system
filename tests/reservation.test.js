@@ -64,6 +64,14 @@ describe('Reservation Form Handler', () => {
     formElement.querySelector('[name="reservation-date"]').value = date;
   }
 
+  /**
+   * Flushes pending microtasks in the event loop.
+   * @returns {Promise<void>}
+   */
+  function flushPromises() {
+    return new Promise(process.nextTick);
+  }
+
   test('shows validation message if required fields are missing', () => {
     loadScript();
 
@@ -84,7 +92,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
 
     submitForm();
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(global.fetch).toHaveBeenCalledWith(
       'http://localhost:3000/api/reservations',
@@ -116,7 +124,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
 
     submitForm();
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(msgElement.textContent).toBe('Fully booked on this date.');
   });
@@ -129,7 +137,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
 
     submitForm();
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(msgElement.textContent).toBe('Could not connect to server. Please make sure the backend is running.');
   });
@@ -145,7 +153,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
 
     submitForm();
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
   });
@@ -163,7 +171,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
 
     submitForm();
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
   });
@@ -180,7 +188,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
 
     submitForm();
-    await new Promise(process.nextTick);
+    await flushPromises();
 
     expect(resetSpy).toHaveBeenCalled();
   });
