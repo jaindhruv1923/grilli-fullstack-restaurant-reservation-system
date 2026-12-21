@@ -8,8 +8,8 @@ const app = require('../backend/server');
 
 describe('Server Endpoints', () => {
   test('GET /api/health returns status ok', async () => {
-    const response = await request(app).get('/api/health');
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({ status: 'ok' });
+    const res = await request(app).get('/api/health');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: 'ok' });
   });
 });
