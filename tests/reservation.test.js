@@ -192,4 +192,27 @@ describe('Reservation Form Handler', () => {
 
     expect(resetSpy).toHaveBeenCalled();
   });
+
+  test('fails validation if only phone is missing', () => {
+    fillForm('John Doe', '', '2026-05-10');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('fails validation if only date is missing', () => {
+    fillForm('John Doe', '1234567890', '');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('does nothing safely when reservation form is missing from DOM', () => {
+    document.body.innerHTML = '<div id="reservation-msg"></div>';
+    expect(() => loadScript()).not.toThrow();
+  });
 });

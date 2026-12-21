@@ -7,19 +7,44 @@ jest.mock('../backend/routes/reservations', () => express.Router());
 const app = require('../backend/server');
 
 describe('Server Endpoints', () => {
+  beforeAll(() => {
+    if (!app) {
+      throw new Error('Express app instance is not defined');
+    }
+  });
+
   test('GET /api/health returns status ok', async () => {
     const res = await request(app).get('/api/health');
+    expect(res).toBeDefined();
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
   });
 
   test('GET /api/nonexistent returns fallback index or appropriate response', async () => {
     const res = await request(app).get('/api/nonexistent');
+    expect(res).toBeDefined();
     expect(res.status).toBe(200);
   });
 
   test('GET /non-api-route returns fallback', async () => {
     const res = await request(app).get('/some-random-page');
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+  });
+
+  test('x-powered-by header is disabled for security', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+
+  test('GET /api/health includes application/json content-type header', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['content-type']).toMatch(/json/);
+  });
+
+  test('GET deeply nested route serves SPA fallback with status 200', async () => {
+    const res = await request(app).get('/path/to/nested/page');
+    expect(res).toBeDefined();
     expect(res.status).toBe(200);
   });
 });
