@@ -31,4 +31,20 @@ describe('Server Endpoints', () => {
     expect(res).toBeDefined();
     expect(res.status).toBe(200);
   });
+
+  test('x-powered-by header is disabled for security', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['x-powered-by']).toBeUndefined();
+  });
+
+  test('GET /api/health includes application/json content-type header', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['content-type']).toMatch(/json/);
+  });
+
+  test('GET deeply nested route serves SPA fallback with status 200', async () => {
+    const res = await request(app).get('/path/to/nested/page');
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+  });
 });
