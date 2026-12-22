@@ -215,4 +215,35 @@ describe('Reservation Form Handler', () => {
     document.body.innerHTML = '<div id="reservation-msg"></div>';
     expect(() => loadScript()).not.toThrow();
   });
+
+  test('shows booking progress message before network call resolves', async () => {
+    fillForm('Eve', '2223334444', '2026-07-01');
+    let resolveFetch;
+    const fetchPromise = new Promise((resolve) => {
+      resolveFetch = resolve;
+    });
+    global.fetch.mockReturnValueOnce(fetchPromise);
+
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Booking your table...');
+
+    resolveFetch({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe('Table booked successfully! We will contact you shortly.');
+  });
+
+  test('fails validation if name is only whitespace', () => {
+    fillForm('   ', '1234567890', '2026-05-10');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
 });

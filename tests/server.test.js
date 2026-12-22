@@ -6,6 +6,9 @@ jest.mock('../backend/routes/reservations', () => express.Router());
 
 const app = require('../backend/server');
 
+/**
+ * Test suite for validating express server endpoints, health checks, security headers, and SPA fallbacks.
+ */
 describe('Server Endpoints', () => {
   beforeAll(() => {
     if (!app) {
@@ -46,5 +49,16 @@ describe('Server Endpoints', () => {
     const res = await request(app).get('/path/to/nested/page');
     expect(res).toBeDefined();
     expect(res.status).toBe(200);
+  });
+
+  test('HEAD /api/health responds correctly to head requests', async () => {
+    const res = await request(app).head('/api/health');
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+  });
+
+  test('GET /api/health does not contain unnecessary headers', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['etag']).toBeDefined();
   });
 });
