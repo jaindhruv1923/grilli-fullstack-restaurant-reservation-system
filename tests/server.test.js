@@ -6,6 +6,9 @@ jest.mock('../backend/routes/reservations', () => express.Router());
 
 const app = require('../backend/server');
 
+/**
+ * Test suite for validating express server endpoints, health checks, security headers, and SPA fallbacks.
+ */
 describe('Server Endpoints', () => {
   beforeAll(() => {
     if (!app) {
