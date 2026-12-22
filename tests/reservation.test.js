@@ -246,4 +246,49 @@ describe('Reservation Form Handler', () => {
     expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
     expect(global.fetch).not.toHaveBeenCalled();
   });
+
+  test('handles invalid JSON in successful response gracefully', async () => {
+    fillForm('Frank', '7778889999', '2026-08-01');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => {
+        throw new Error('Invalid JSON');
+      }
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe('Table booked successfully! We will contact you shortly.');
+  });
+
+  test('captures optional textarea message value correctly in payload', async () => {
+    fillForm('Grace', '9998887777', '2026-08-05');
+    formElement.querySelector('[name="message"]').value = 'Window seat please';
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/reservations',
+      expect.objectContaining({
+        body: JSON.stringify({
+          name: 'Grace',
+          phone: '9998887777',
+          guests: '2',
+          date: '2026-08-05',
+          time: '08:00pm',
+          message: 'Window seat please'
+        })
+      })
+    );
+  });
 });
