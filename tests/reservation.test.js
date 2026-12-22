@@ -218,9 +218,9 @@ describe('Reservation Form Handler', () => {
 
   test('shows booking progress message before network call resolves', async () => {
     fillForm('Eve', '2223334444', '2026-07-01');
-    let resolveFetch;
+    let resolveNetworkCall;
     const fetchPromise = new Promise((resolve) => {
-      resolveFetch = resolve;
+      resolveNetworkCall = resolve;
     });
     global.fetch.mockReturnValueOnce(fetchPromise);
 
@@ -229,7 +229,7 @@ describe('Reservation Form Handler', () => {
 
     expect(msgElement.textContent).toBe('Booking your table...');
 
-    resolveFetch({
+    resolveNetworkCall({
       ok: true,
       json: async () => ({ message: 'Success' })
     });
