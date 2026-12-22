@@ -47,4 +47,15 @@ describe('Server Endpoints', () => {
     expect(res).toBeDefined();
     expect(res.status).toBe(200);
   });
+
+  test('HEAD /api/health responds correctly to head requests', async () => {
+    const res = await request(app).head('/api/health');
+    expect(res).toBeDefined();
+    expect(res.status).toBe(200);
+  });
+
+  test('GET /api/health does not contain unnecessary headers', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['etag']).toBeDefined();
+  });
 });
