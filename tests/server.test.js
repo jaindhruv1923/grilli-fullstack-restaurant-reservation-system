@@ -61,4 +61,16 @@ describe('Server Endpoints', () => {
     const res = await request(app).get('/api/health');
     expect(res.headers['etag']).toBeDefined();
   });
+
+  test('OPTIONS /api/health responds correctly to cors preflight', async () => {
+    const res = await request(app).options('/api/health');
+    expect(res).toBeDefined();
+    expect(res.status).toBe(204);
+  });
+
+  test('POST /api/health handles method not allowed appropriately', async () => {
+    const res = await request(app).post('/api/health');
+    expect(res).toBeDefined();
+    expect(res.status).toBe(404);
+  });
 });
