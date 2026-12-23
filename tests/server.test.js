@@ -71,4 +71,14 @@ describe('Server Endpoints', () => {
     const response = await request(app).post('/api/health');
     expect(response.status).toBe(404);
   });
+
+  test('PUT /api/health handles unsupported methods gracefully', async () => {
+    const response = await request(app).put('/api/health');
+    expect(response.status).toBe(404);
+  });
+
+  test('DELETE /api/health returns 404 status for unsupported method', async () => {
+    const response = await request(app).delete('/api/health');
+    expect(response.status).toBe(404);
+  });
 });
