@@ -291,4 +291,51 @@ describe('Reservation Form Handler', () => {
       })
     );
   });
+
+  test('fails validation if phone is only whitespace', () => {
+    fillForm('John Doe', '   ', '2026-05-10');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('fails validation if date is only whitespace', () => {
+    fillForm('John Doe', '1234567890', '   ');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('passes correct guests selection in payload', async () => {
+    fillForm('Hank', '5556667777', '2026-09-01');
+    const personSelect = formElement.querySelector('[name="person"]');
+    personSelect.innerHTML = '<option value="4" selected>4 Person</option>';
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/reservations',
+      expect.objectContaining({
+        body: JSON.stringify({
+          name: 'Hank',
+          phone: '5556667777',
+          guests: '4',
+          date: '2026-09-01',
+          time: '08:00pm',
+          message: ''
+        })
+      })
+    );
+  });
 });
