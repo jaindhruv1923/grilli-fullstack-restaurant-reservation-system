@@ -380,4 +380,24 @@ describe('Reservation Form Handler', () => {
 
     expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
   });
+
+  test('shows correct color style when setting validation error message', () => {
+    loadScript();
+    submitForm();
+    expect(msgElement.style.color).toBe('rgb(244, 67, 54)');
+  });
+
+  test('shows correct color style when setting success message', async () => {
+    fillForm('Color Test', '1234567890', '2026-11-11');
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.style.color).toBe('rgb(76, 175, 80)');
+  });
 });
