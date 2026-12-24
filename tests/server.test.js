@@ -18,20 +18,17 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health returns status ok', async () => {
     const response = await request(app).get('/api/health');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   test('GET /api/nonexistent returns fallback index or appropriate response', async () => {
     const response = await request(app).get('/api/nonexistent');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
   test('GET /non-api-route returns fallback', async () => {
     const response = await request(app).get('/some-random-page');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
@@ -47,13 +44,11 @@ describe('Server Endpoints', () => {
 
   test('GET deeply nested route serves SPA fallback with status 200', async () => {
     const response = await request(app).get('/path/to/nested/page');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
   test('HEAD /api/health responds correctly to head requests', async () => {
     const response = await request(app).head('/api/health');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
@@ -80,5 +75,24 @@ describe('Server Endpoints', () => {
   test('DELETE /api/health returns 404 status for unsupported method', async () => {
     const response = await request(app).delete('/api/health');
     expect(response.status).toBe(404);
+  });
+
+  test('CORS header access-control-allow-origin is set to wildcard', async () => {
+    const response = await request(app).get('/api/health');
+    expect(response.headers['access-control-allow-origin']).toBe('*');
+  });
+
+  test('GET /api/health ignores query parameters and returns status ok', async () => {
+    const response = await request(app).get('/api/health?test=1&debug=true');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  test('POST request with malformed JSON body returns 400 Bad Request', async () => {
+    const response = await request(app)
+      .post('/api/health')
+      .set('Content-Type', 'application/json')
+      .send('{"invalid_json": ');
+    expect(response.status).toBe(400);
   });
 });

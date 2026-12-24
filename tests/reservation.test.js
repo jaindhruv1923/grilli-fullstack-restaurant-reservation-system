@@ -338,4 +338,46 @@ describe('Reservation Form Handler', () => {
       })
     );
   });
+
+  test('fails validation if time selection is empty', () => {
+    fillForm('John Doe', '1234567890', '2026-05-10');
+    formElement.querySelector('[name="time"]').innerHTML = '<option value="">Select Time</option>';
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('handles submit gracefully when message container is absent from DOM', async () => {
+    msgElement.remove();
+
+    fillForm('John Doe', '1234567890', '2026-05-10');
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+
+    expect(() => submitForm()).not.toThrow();
+    await flushPromises();
+    expect(global.fetch).toHaveBeenCalled();
+  });
+
+  test('handles null API error response body gracefully', async () => {
+    fillForm('Null Body', '1111111111', '2026-10-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => null
+    });
+
+    loadScript();
+
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+  });
 });
