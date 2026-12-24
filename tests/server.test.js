@@ -18,20 +18,17 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health returns status ok', async () => {
     const response = await request(app).get('/api/health');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
   });
 
   test('GET /api/nonexistent returns fallback index or appropriate response', async () => {
     const response = await request(app).get('/api/nonexistent');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
   test('GET /non-api-route returns fallback', async () => {
     const response = await request(app).get('/some-random-page');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
@@ -47,13 +44,11 @@ describe('Server Endpoints', () => {
 
   test('GET deeply nested route serves SPA fallback with status 200', async () => {
     const response = await request(app).get('/path/to/nested/page');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
   test('HEAD /api/health responds correctly to head requests', async () => {
     const response = await request(app).head('/api/health');
-    expect(response).toBeDefined();
     expect(response.status).toBe(200);
   });
 
