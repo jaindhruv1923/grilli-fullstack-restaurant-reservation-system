@@ -95,4 +95,23 @@ describe('Server Endpoints', () => {
       .send('{"invalid_json": ');
     expect(response.status).toBe(400);
   });
+
+  test('OPTIONS request with Origin header responds with allowed origin CORS header', async () => {
+    const response = await request(app)
+      .options('/api/health')
+      .set('Origin', 'http://example.com')
+      .set('Access-Control-Request-Method', 'GET');
+    expect(response.status).toBe(204);
+    expect(response.headers['access-control-allow-origin']).toBe('*');
+  });
+
+  test('POST /non-api-route returns 404 since SPA fallback is restricted to GET', async () => {
+    const response = await request(app).post('/some-random-page');
+    expect(response.status).toBe(404);
+  });
+
+  test('GET request with encoded URI components serves SPA fallback with status 200', async () => {
+    const response = await request(app).get('/user%20profile/settings');
+    expect(response.status).toBe(200);
+  });
 });
