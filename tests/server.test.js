@@ -81,4 +81,23 @@ describe('Server Endpoints', () => {
     const response = await request(app).delete('/api/health');
     expect(response.status).toBe(404);
   });
+
+  test('CORS header access-control-allow-origin is set to wildcard', async () => {
+    const response = await request(app).get('/api/health');
+    expect(response.headers['access-control-allow-origin']).toBe('*');
+  });
+
+  test('GET /api/health ignores query parameters and returns status ok', async () => {
+    const response = await request(app).get('/api/health?test=1&debug=true');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: 'ok' });
+  });
+
+  test('POST request with malformed JSON body returns 400 Bad Request', async () => {
+    const response = await request(app)
+      .post('/api/health')
+      .set('Content-Type', 'application/json')
+      .send('{"invalid_json": ');
+    expect(response.status).toBe(400);
+  });
 });
