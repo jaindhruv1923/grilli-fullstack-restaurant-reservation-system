@@ -11,9 +11,7 @@ const app = require('../backend/server');
  */
 describe('Server Endpoints', () => {
   beforeAll(() => {
-    if (!app) {
-      throw new Error('Express app instance is not defined');
-    }
+    expect(app).toBeDefined();
   });
 
   test('GET /api/health returns status ok', async () => {
