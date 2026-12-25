@@ -400,4 +400,46 @@ describe('Reservation Form Handler', () => {
 
     expect(msgElement.style.color).toBe('rgb(76, 175, 80)');
   });
+
+  test('fails validation if only name is missing', () => {
+    fillForm('', '1234567890', '2026-05-10');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('uses window.location.origin to construct API endpoint URL', async () => {
+    window.location = { origin: 'https://grilli.example.com' };
+    fillForm('Custom Origin', '1234567890', '2026-12-01');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://grilli.example.com/api/reservations',
+      expect.any(Object)
+    );
+  });
+
+  test('shows correct color style when setting loading message', async () => {
+    fillForm('Loading Test', '1234567890', '2026-11-12');
+    let resolveNetwork;
+    global.fetch.mockReturnValueOnce(new Promise((resolve) => { resolveNetwork = resolve; }));
+
+    loadScript();
+    submitForm();
+
+    expect(msgElement.style.color).toBe('rgb(224, 192, 141)');
+
+    resolveNetwork({ ok: true, json: async () => ({ message: 'Success' }) });
+    await flushPromises();
+  });
 });
