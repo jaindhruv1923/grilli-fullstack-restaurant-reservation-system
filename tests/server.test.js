@@ -114,4 +114,19 @@ describe('Server Endpoints', () => {
     const res = await request(app).get('/user%20profile/settings');
     expect(res.status).toBe(200);
   });
+
+  test('PATCH /api/health returns 404 status for unsupported method', async () => {
+    const res = await request(app).patch('/api/health');
+    expect(res.status).toBe(404);
+  });
+
+  test('GET fallback route includes text/html content-type header', async () => {
+    const res = await request(app).get('/some-spa-route');
+    expect(res.headers['content-type']).toMatch(/html/);
+  });
+
+  test('GET request with multiple trailing slashes serves SPA fallback with status 200', async () => {
+    const res = await request(app).get('/some-route///');
+    expect(res.status).toBe(200);
+  });
 });
