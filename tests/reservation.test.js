@@ -59,9 +59,10 @@ describe('Reservation Form Handler', () => {
    * @returns {void}
    */
   function fillForm(name, phone, date) {
-    formElement.querySelector('[name="name"]').value = name;
-    formElement.querySelector('[name="phone"]').value = phone;
-    formElement.querySelector('[name="reservation-date"]').value = date;
+    const { elements } = formElement;
+    elements['name'].value = name;
+    elements['phone'].value = phone;
+    elements['reservation-date'].value = date;
   }
 
   /**
@@ -266,7 +267,7 @@ describe('Reservation Form Handler', () => {
 
   test('captures optional textarea message value correctly in payload', async () => {
     fillForm('Grace', '9998887777', '2026-08-05');
-    formElement.querySelector('[name="message"]').value = 'Window seat please';
+    formElement.elements['message'].value = 'Window seat please';
 
     global.fetch.mockResolvedValueOnce({
       ok: true,
@@ -312,7 +313,7 @@ describe('Reservation Form Handler', () => {
 
   test('passes correct guests selection in payload', async () => {
     fillForm('Hank', '5556667777', '2026-09-01');
-    const personSelect = formElement.querySelector('[name="person"]');
+    const personSelect = formElement.elements['person'];
     personSelect.innerHTML = '<option value="4" selected>4 Person</option>';
 
     global.fetch.mockResolvedValueOnce({
@@ -341,7 +342,7 @@ describe('Reservation Form Handler', () => {
 
   test('fails validation if time selection is empty', () => {
     fillForm('John Doe', '1234567890', '2026-05-10');
-    formElement.querySelector('[name="time"]').innerHTML = '<option value="">Select Time</option>';
+    formElement.elements['time'].innerHTML = '<option value="">Select Time</option>';
     loadScript();
     submitForm();
 
@@ -399,5 +400,47 @@ describe('Reservation Form Handler', () => {
     await flushPromises();
 
     expect(msgElement.style.color).toBe('rgb(76, 175, 80)');
+  });
+
+  test('fails validation if only name is missing', () => {
+    fillForm('', '1234567890', '2026-05-10');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('uses window.location.origin to construct API endpoint URL', async () => {
+    window.location = { origin: 'https://grilli.example.com' };
+    fillForm('Custom Origin', '1234567890', '2026-12-01');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://grilli.example.com/api/reservations',
+      expect.any(Object)
+    );
+  });
+
+  test('shows correct color style when setting loading message', async () => {
+    fillForm('Loading Test', '1234567890', '2026-11-12');
+    let resolveNetwork;
+    global.fetch.mockReturnValueOnce(new Promise((resolve) => { resolveNetwork = resolve; }));
+
+    loadScript();
+    submitForm();
+
+    expect(msgElement.style.color).toBe('rgb(224, 192, 141)');
+
+    resolveNetwork({ ok: true, json: async () => ({ message: 'Success' }) });
+    await flushPromises();
   });
 });
