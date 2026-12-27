@@ -6,6 +6,10 @@ describe('Reservation Form Handler', () => {
   let formElement;
   let msgElement;
 
+  const VALIDATION_ERROR_MSG = 'Please fill your name, phone, date and time.';
+  const SUCCESS_MSG = 'Table booked successfully! We will contact you shortly.';
+  const GENERIC_ERROR_MSG = 'Something went wrong. Please try again.';
+
   beforeEach(() => {
     document.body.innerHTML = `
       <form id="reservation-form">
@@ -60,8 +64,8 @@ describe('Reservation Form Handler', () => {
    */
   function fillForm(name, phone, date) {
     const { elements } = formElement;
-    elements['name'].value = name;
-    elements['phone'].value = phone;
+    elements.name.value = name;
+    elements.phone.value = phone;
     elements['reservation-date'].value = date;
   }
 
@@ -78,7 +82,7 @@ describe('Reservation Form Handler', () => {
 
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -111,7 +115,7 @@ describe('Reservation Form Handler', () => {
       })
     );
 
-    expect(msgElement.textContent).toBe('Table booked successfully! We will contact you shortly.');
+    expect(msgElement.textContent).toBe(SUCCESS_MSG);
   });
 
   test('handles API error response correctly', async () => {
@@ -156,7 +160,7 @@ describe('Reservation Form Handler', () => {
     submitForm();
     await flushPromises();
 
-    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
   });
 
   test('handles invalid JSON in error response gracefully', async () => {
@@ -174,7 +178,7 @@ describe('Reservation Form Handler', () => {
     submitForm();
     await flushPromises();
 
-    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
   });
 
   test('resets the form after successful reservation submission', async () => {
@@ -199,7 +203,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -208,7 +212,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -236,7 +240,7 @@ describe('Reservation Form Handler', () => {
     });
     await flushPromises();
 
-    expect(msgElement.textContent).toBe('Table booked successfully! We will contact you shortly.');
+    expect(msgElement.textContent).toBe(SUCCESS_MSG);
   });
 
   test('fails validation if name is only whitespace', () => {
@@ -244,7 +248,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -262,7 +266,7 @@ describe('Reservation Form Handler', () => {
     submitForm();
     await flushPromises();
 
-    expect(msgElement.textContent).toBe('Table booked successfully! We will contact you shortly.');
+    expect(msgElement.textContent).toBe(SUCCESS_MSG);
   });
 
   test('captures optional textarea message value correctly in payload', async () => {
@@ -298,7 +302,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -307,7 +311,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -346,7 +350,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
@@ -379,7 +383,7 @@ describe('Reservation Form Handler', () => {
     submitForm();
     await flushPromises();
 
-    expect(msgElement.textContent).toBe('Something went wrong. Please try again.');
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
   });
 
   test('shows correct color style when setting validation error message', () => {
@@ -407,7 +411,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.textContent).toBe('Please fill your name, phone, date and time.');
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
     expect(global.fetch).not.toHaveBeenCalled();
   });
 
