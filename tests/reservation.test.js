@@ -447,4 +447,32 @@ describe('Reservation Form Handler', () => {
     resolveNetwork({ ok: true, json: async () => ({ message: 'Success' }) });
     await flushPromises();
   });
+
+  test('prevents default event behavior on form submission', () => {
+    loadScript();
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+    formElement.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  test('handles validation failure gracefully when message container is absent from DOM', () => {
+    msgElement.remove();
+    loadScript();
+    fillForm('', '', '');
+    expect(() => submitForm()).not.toThrow();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('displays default error message when API error message is explicit null', async () => {
+    fillForm('Dave', '1234567890', '2026-05-10');
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ message: null })
+    });
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
+  });
 });
