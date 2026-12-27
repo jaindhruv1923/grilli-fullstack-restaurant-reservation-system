@@ -129,4 +129,21 @@ describe('Server Endpoints', () => {
     const res = await agent.get('/some-route///');
     expect(res.status).toBe(200);
   });
+
+  test('GET / (root path) serves SPA fallback with status 200 and text/html content-type', async () => {
+    const res = await agent.get('/');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/html/);
+  });
+
+  test('HEAD /some-spa-route serves SPA fallback with status 200', async () => {
+    const res = await agent.head('/some-spa-route');
+    expect(res.status).toBe(200);
+  });
+
+  test('GET /some-spa-route with query parameters serves SPA fallback with status 200', async () => {
+    const res = await agent.get('/some-spa-route?ref=email&utm_source=test');
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/html/);
+  });
 });
