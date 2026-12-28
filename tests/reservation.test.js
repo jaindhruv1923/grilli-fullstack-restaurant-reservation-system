@@ -10,6 +10,10 @@ describe('Reservation Form Handler', () => {
   const SUCCESS_MSG = 'Table booked successfully! We will contact you shortly.';
   const GENERIC_ERROR_MSG = 'Something went wrong. Please try again.';
 
+  const SUCCESS_COLOR = 'rgb(76, 175, 80)';
+  const ERROR_COLOR = 'rgb(244, 67, 54)';
+  const LOADING_COLOR = 'rgb(224, 192, 141)';
+
   beforeEach(() => {
     document.body.innerHTML = `
       <form id="reservation-form">
@@ -271,7 +275,7 @@ describe('Reservation Form Handler', () => {
 
   test('captures optional textarea message value correctly in payload', async () => {
     fillForm('Grace', '9998887777', '2026-08-05');
-    formElement.elements['message'].value = 'Window seat please';
+    formElement.elements.message.value = 'Window seat please';
 
     global.fetch.mockResolvedValueOnce({
       ok: true,
@@ -317,7 +321,7 @@ describe('Reservation Form Handler', () => {
 
   test('passes correct guests selection in payload', async () => {
     fillForm('Hank', '5556667777', '2026-09-01');
-    const personSelect = formElement.elements['person'];
+    const personSelect = formElement.elements.person;
     personSelect.innerHTML = '<option value="4" selected>4 Person</option>';
 
     global.fetch.mockResolvedValueOnce({
@@ -346,7 +350,7 @@ describe('Reservation Form Handler', () => {
 
   test('fails validation if time selection is empty', () => {
     fillForm('John Doe', '1234567890', '2026-05-10');
-    formElement.elements['time'].innerHTML = '<option value="">Select Time</option>';
+    formElement.elements.time.innerHTML = '<option value="">Select Time</option>';
     loadScript();
     submitForm();
 
@@ -389,7 +393,7 @@ describe('Reservation Form Handler', () => {
   test('shows correct color style when setting validation error message', () => {
     loadScript();
     submitForm();
-    expect(msgElement.style.color).toBe('rgb(244, 67, 54)');
+    expect(msgElement.style.color).toBe(ERROR_COLOR);
   });
 
   test('shows correct color style when setting success message', async () => {
@@ -403,7 +407,7 @@ describe('Reservation Form Handler', () => {
     submitForm();
     await flushPromises();
 
-    expect(msgElement.style.color).toBe('rgb(76, 175, 80)');
+    expect(msgElement.style.color).toBe(SUCCESS_COLOR);
   });
 
   test('fails validation if only name is missing', () => {
@@ -442,7 +446,7 @@ describe('Reservation Form Handler', () => {
     loadScript();
     submitForm();
 
-    expect(msgElement.style.color).toBe('rgb(224, 192, 141)');
+    expect(msgElement.style.color).toBe(LOADING_COLOR);
 
     resolveNetwork({ ok: true, json: async () => ({ message: 'Success' }) });
     await flushPromises();
@@ -474,5 +478,60 @@ describe('Reservation Form Handler', () => {
     await flushPromises();
 
     expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
+  });
+
+  test('displays default error message when API error message is empty string', async () => {
+    fillForm('Ivy', '1234567890', '2026-05-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ message: '' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
+  });
+
+  test('sets error text color on network failure', async () => {
+    fillForm('Jack', '1234567890', '2026-05-10');
+
+    global.fetch.mockRejectedValueOnce(new Error('Connection timeout'));
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.style.color).toBe(ERROR_COLOR);
+  });
+
+  test('handles missing optional person element by passing null guests in payload', async () => {
+    formElement.querySelector('select[name="person"]').remove();
+    fillForm('Karen', '1234567890', '2026-05-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/reservations',
+      expect.objectContaining({
+        body: JSON.stringify({
+          name: 'Karen',
+          phone: '1234567890',
+          guests: null,
+          date: '2026-05-10',
+          time: '08:00pm',
+          message: ''
+        })
+      })
+    );
   });
 });
