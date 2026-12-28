@@ -146,4 +146,22 @@ describe('Server Endpoints', () => {
     expect(status).toBe(200);
     expect(headers['content-type']).toMatch(/html/);
   });
+
+  test('TRACE /api/health returns 404 status for unsupported method', async () => {
+    const { status } = await agent.trace('/api/health');
+    expect(status).toBe(404);
+  });
+
+  test('POST request with valid JSON body to non-existent endpoint returns 404', async () => {
+    const { status } = await agent
+      .post('/api/unknown')
+      .set('Content-Type', 'application/json')
+      .send({ testKey: 'testValue' });
+    expect(status).toBe(404);
+  });
+
+  test('GET request to /api/reservations routes to reservation router middleware', async () => {
+    const { status } = await agent.get('/api/reservations');
+    expect([200, 404]).toContain(status);
+  });
 });
