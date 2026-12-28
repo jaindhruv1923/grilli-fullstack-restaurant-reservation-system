@@ -479,4 +479,59 @@ describe('Reservation Form Handler', () => {
 
     expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
   });
+
+  test('displays default error message when API error message is empty string', async () => {
+    fillForm('Ivy', '1234567890', '2026-05-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ message: '' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
+  });
+
+  test('sets error text color on network failure', async () => {
+    fillForm('Jack', '1234567890', '2026-05-10');
+
+    global.fetch.mockRejectedValueOnce(new Error('Connection timeout'));
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.style.color).toBe(ERROR_COLOR);
+  });
+
+  test('handles missing optional person element by passing null guests in payload', async () => {
+    formElement.querySelector('select[name="person"]').remove();
+    fillForm('Karen', '1234567890', '2026-05-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/reservations',
+      expect.objectContaining({
+        body: JSON.stringify({
+          name: 'Karen',
+          phone: '1234567890',
+          guests: null,
+          date: '2026-05-10',
+          time: '08:00pm',
+          message: ''
+        })
+      })
+    );
+  });
 });
