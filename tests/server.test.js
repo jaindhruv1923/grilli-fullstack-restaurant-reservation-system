@@ -164,4 +164,16 @@ describe('Server Endpoints', () => {
     const { status } = await agent.get('/api/reservations');
     expect([200, 404]).toContain(status);
   });
+
+  test('GET /api/health with custom user-agent header handles successfully', async () => {
+    const { status, body } = await agent.get('/api/health').set('User-Agent', 'CustomTestAgent/1.0');
+    expect(status).toBe(200);
+    expect(body).toEqual({ status: 'ok' });
+  });
+
+  test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
+    const longPath = '/' + 'a'.repeat(250);
+    const { status } = await agent.get(longPath);
+    expect(status).toBe(200);
+  });
 });

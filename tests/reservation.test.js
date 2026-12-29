@@ -534,4 +534,63 @@ describe('Reservation Form Handler', () => {
       })
     );
   });
+
+  test('sets error text color on API error response', async () => {
+    fillForm('Leo', '1234567890', '2026-05-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ message: 'API error' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.style.color).toBe(ERROR_COLOR);
+  });
+
+  test('handles missing optional message element by passing null message in payload', async () => {
+    formElement.querySelector('textarea[name="message"]').remove();
+    fillForm('Mia', '1234567890', '2026-05-10');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ message: 'Success' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/reservations',
+      expect.objectContaining({
+        body: JSON.stringify({
+          name: 'Mia',
+          phone: '1234567890',
+          guests: '2',
+          date: '2026-05-10',
+          time: '08:00pm',
+          message: null
+        })
+      })
+    );
+  });
+
+  test('does not reset the form when API returns an error response', async () => {
+    fillForm('Noah', '1234567890', '2026-05-10');
+    const resetSpy = jest.spyOn(formElement, 'reset');
+
+    global.fetch.mockResolvedValueOnce({
+      ok: false,
+      json: async () => ({ message: 'Server error' })
+    });
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(resetSpy).not.toHaveBeenCalled();
+  });
 });
