@@ -176,4 +176,22 @@ describe('Server Endpoints', () => {
     const { status } = await agent.get(longPath);
     expect(status).toBe(200);
   });
+
+  test('PUT request to non-api SPA route returns 404 since SPA fallback only matches GET', async () => {
+    const { status } = await agent.put('/some-random-page');
+    expect(status).toBe(404);
+  });
+
+  test('GET /api/health with Accept application/json header returns status 200 and json body', async () => {
+    const { status, body } = await agent
+      .get('/api/health')
+      .set('Accept', 'application/json');
+    expect(status).toBe(200);
+    expect(body).toEqual({ status: 'ok' });
+  });
+
+  test('DELETE request to non-api SPA route returns 404', async () => {
+    const { status } = await agent.delete('/some-random-page');
+    expect(status).toBe(404);
+  });
 });
