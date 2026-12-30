@@ -53,10 +53,25 @@ describe('Reservation Form Handler', () => {
 
   /**
    * Dispatches a submit event on the form element.
-   * @returns {void}
+   * @returns {Event}
    */
   function submitForm() {
-    formElement.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+    formElement.dispatchEvent(event);
+    return event;
+  }
+
+  /**
+   * Mocks global.fetch to resolve with the provided data and status.
+   * @param {any} [data={ message: 'Success' }]
+   * @param {boolean} [ok=true]
+   * @returns {void}
+   */
+  function mockFetchResponse(data = { message: 'Success' }, ok = true) {
+    global.fetch.mockResolvedValueOnce({
+      ok,
+      json: async () => data
+    });
   }
 
   /**
@@ -92,11 +107,7 @@ describe('Reservation Form Handler', () => {
 
   test('submits form payload and displays success message on ok response', async () => {
     fillForm('John Doe', '1234567890', '2026-05-10');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
 
@@ -124,11 +135,7 @@ describe('Reservation Form Handler', () => {
 
   test('handles API error response correctly', async () => {
     fillForm('Jane Doe', '9876543210', '2026-05-12');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ message: 'Fully booked on this date.' })
-    });
+    mockFetchResponse({ message: 'Fully booked on this date.' }, false);
 
     loadScript();
 
@@ -153,11 +160,7 @@ describe('Reservation Form Handler', () => {
 
   test('displays default error message when API error response lacks message property', async () => {
     fillForm('Bob', '5555555555', '2026-06-01');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({})
-    });
+    mockFetchResponse({}, false);
 
     loadScript();
 
@@ -188,11 +191,7 @@ describe('Reservation Form Handler', () => {
   test('resets the form after successful reservation submission', async () => {
     fillForm('David', '3333333333', '2026-06-03');
     const resetSpy = jest.spyOn(formElement, 'reset');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
 
@@ -276,11 +275,7 @@ describe('Reservation Form Handler', () => {
   test('captures optional textarea message value correctly in payload', async () => {
     fillForm('Grace', '9998887777', '2026-08-05');
     formElement.elements.message.value = 'Window seat please';
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
     submitForm();
@@ -323,11 +318,7 @@ describe('Reservation Form Handler', () => {
     fillForm('Hank', '5556667777', '2026-09-01');
     const personSelect = formElement.elements.person;
     personSelect.innerHTML = '<option value="4" selected>4 Person</option>';
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
     submitForm();
@@ -362,10 +353,7 @@ describe('Reservation Form Handler', () => {
     msgElement.remove();
 
     fillForm('John Doe', '1234567890', '2026-05-10');
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
 
@@ -376,11 +364,7 @@ describe('Reservation Form Handler', () => {
 
   test('handles null API error response body gracefully', async () => {
     fillForm('Null Body', '1111111111', '2026-10-10');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => null
-    });
+    mockFetchResponse(null, false);
 
     loadScript();
 
@@ -398,10 +382,7 @@ describe('Reservation Form Handler', () => {
 
   test('shows correct color style when setting success message', async () => {
     fillForm('Color Test', '1234567890', '2026-11-11');
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
     submitForm();
@@ -422,11 +403,7 @@ describe('Reservation Form Handler', () => {
   test('uses window.location.origin to construct API endpoint URL', async () => {
     window.location = { origin: 'https://grilli.example.com' };
     fillForm('Custom Origin', '1234567890', '2026-12-01');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
     submitForm();
@@ -454,8 +431,7 @@ describe('Reservation Form Handler', () => {
 
   test('prevents default event behavior on form submission', () => {
     loadScript();
-    const event = new Event('submit', { bubbles: true, cancelable: true });
-    formElement.dispatchEvent(event);
+    const event = submitForm();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -469,10 +445,7 @@ describe('Reservation Form Handler', () => {
 
   test('displays default error message when API error message is explicit null', async () => {
     fillForm('Dave', '1234567890', '2026-05-10');
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ message: null })
-    });
+    mockFetchResponse({ message: null }, false);
     loadScript();
     submitForm();
     await flushPromises();
@@ -482,11 +455,7 @@ describe('Reservation Form Handler', () => {
 
   test('displays default error message when API error message is empty string', async () => {
     fillForm('Ivy', '1234567890', '2026-05-10');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ message: '' })
-    });
+    mockFetchResponse({ message: '' }, false);
 
     loadScript();
     submitForm();
@@ -510,11 +479,7 @@ describe('Reservation Form Handler', () => {
   test('handles missing optional person element by passing null guests in payload', async () => {
     formElement.querySelector('select[name="person"]').remove();
     fillForm('Karen', '1234567890', '2026-05-10');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
     submitForm();
@@ -537,11 +502,7 @@ describe('Reservation Form Handler', () => {
 
   test('sets error text color on API error response', async () => {
     fillForm('Leo', '1234567890', '2026-05-10');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ message: 'API error' })
-    });
+    mockFetchResponse({ message: 'API error' }, false);
 
     loadScript();
     submitForm();
@@ -553,11 +514,7 @@ describe('Reservation Form Handler', () => {
   test('handles missing optional message element by passing null message in payload', async () => {
     formElement.querySelector('textarea[name="message"]').remove();
     fillForm('Mia', '1234567890', '2026-05-10');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({ message: 'Success' })
-    });
+    mockFetchResponse();
 
     loadScript();
     submitForm();
@@ -581,11 +538,7 @@ describe('Reservation Form Handler', () => {
   test('does not reset the form when API returns an error response', async () => {
     fillForm('Noah', '1234567890', '2026-05-10');
     const resetSpy = jest.spyOn(formElement, 'reset');
-
-    global.fetch.mockResolvedValueOnce({
-      ok: false,
-      json: async () => ({ message: 'Server error' })
-    });
+    mockFetchResponse({ message: 'Server error' }, false);
 
     loadScript();
     submitForm();
