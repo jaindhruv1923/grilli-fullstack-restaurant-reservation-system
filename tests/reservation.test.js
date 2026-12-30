@@ -546,4 +546,38 @@ describe('Reservation Form Handler', () => {
 
     expect(resetSpy).not.toHaveBeenCalled();
   });
+
+  test('does not reset the form on network failure', async () => {
+    fillForm('Oscar', '1234567890', '2026-05-10');
+    const resetSpy = jest.spyOn(formElement, 'reset');
+    global.fetch.mockRejectedValueOnce(new Error('Network error'));
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(resetSpy).not.toHaveBeenCalled();
+  });
+
+  test('fails validation if time field is removed from form', () => {
+    formElement.querySelector('select[name="time"]').remove();
+    fillForm('Paul', '1234567890', '2026-05-10');
+
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('handles non-object JSON response on API error gracefully', async () => {
+    fillForm('Quinn', '1234567890', '2026-05-10');
+    mockFetchResponse('Plain text response', false);
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
+  });
 });
