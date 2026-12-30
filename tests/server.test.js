@@ -172,7 +172,8 @@ describe('Server Endpoints', () => {
   });
 
   test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
-    const longPath = '/' + 'a'.repeat(250);
+    const maxPathLength = 250;
+    const longPath = '/' + 'a'.repeat(maxPathLength);
     const { status } = await agent.get(longPath);
     expect(status).toBe(200);
   });
