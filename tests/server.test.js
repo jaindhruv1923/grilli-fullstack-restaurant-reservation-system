@@ -172,8 +172,7 @@ describe('Server Endpoints', () => {
   });
 
   test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
-    const maxPathLength = 250;
-    const longPath = '/' + 'a'.repeat(maxPathLength);
+    const longPath = '/' + 'a'.repeat(250);
     const { status } = await agent.get(longPath);
     expect(status).toBe(200);
   });
@@ -194,5 +193,20 @@ describe('Server Endpoints', () => {
   test('DELETE request to non-api SPA route returns 404', async () => {
     const { status } = await agent.delete('/some-random-page');
     expect(status).toBe(404);
+  });
+
+  test('GET request with null byte in path returns 400 or handles safely', async () => {
+    const { status } = await agent.get('/test%00path');
+    expect([200, 400, 404]).toContain(status);
+  });
+
+  test('GET request with empty accept header handles properly', async () => {
+    const { status } = await agent.get('/api/health').set('Accept', '');
+    expect(status).toBe(200);
+  });
+
+  test('GET request with special characters in path handles safely', async () => {
+    const { status } = await agent.get('/path/with/special/#chars');
+    expect([200, 404]).toContain(status);
   });
 });

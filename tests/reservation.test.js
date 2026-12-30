@@ -580,4 +580,25 @@ describe('Reservation Form Handler', () => {
 
     expect(msgElement.textContent).toBe(GENERIC_ERROR_MSG);
   });
+
+  test('fails validation if multiple required fields are empty whitespace', () => {
+    fillForm('   ', '   ', '   ');
+    loadScript();
+    submitForm();
+
+    expect(msgElement.textContent).toBe(VALIDATION_ERROR_MSG);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test('handles null JSON response on successful API response gracefully', async () => {
+    fillForm('Sam', '1234567890', '2026-05-10');
+    mockFetchResponse(null, true);
+
+    loadScript();
+    submitForm();
+    await flushPromises();
+
+    expect(msgElement.textContent).toBe(SUCCESS_MSG);
+    expect(msgElement.style.color).toBe(SUCCESS_COLOR);
+  });
 });
