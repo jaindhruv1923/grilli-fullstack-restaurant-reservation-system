@@ -172,7 +172,7 @@ describe('Server Endpoints', () => {
   });
 
   test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
-    const longPath = `/${'a'.repeat(250)}`;
+    const longPath = '/' + 'a'.repeat(250);
     const { status } = await agent.get(longPath);
     expect(status).toBe(200);
   });
@@ -233,5 +233,26 @@ describe('Server Endpoints', () => {
       .set('X-Forwarded-For', '203.0.113.195');
     expect(status).toBe(200);
     expect(body).toEqual({ status: 'ok' });
+  });
+
+  test('PATCH request to non-api SPA route returns 404 since SPA fallback only matches GET', async () => {
+    const { status } = await agent.patch('/some-random-page');
+    expect(status).toBe(404);
+  });
+
+  test('GET /api/health with Authorization header handles request gracefully', async () => {
+    const { status, body } = await agent
+      .get('/api/health')
+      .set('Authorization', 'Bearer fake-token-123');
+    expect(status).toBe(200);
+    expect(body).toEqual({ status: 'ok' });
+  });
+
+  test('POST /api/reservations with empty JSON object body does not trigger 400 bad request', async () => {
+    const { status } = await agent
+      .post('/api/reservations')
+      .set('Content-Type', 'application/json')
+      .send({});
+    expect(status).not.toBe(400);
   });
 });
