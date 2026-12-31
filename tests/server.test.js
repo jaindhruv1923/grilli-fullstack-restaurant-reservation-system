@@ -54,7 +54,7 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health does not contain unnecessary headers', async () => {
     const { headers } = await agent.get('/api/health');
-    expect(headers['etag']).toBeDefined();
+    expect(headers.etag).toBeDefined();
   });
 
   test('OPTIONS /api/health responds correctly to cors preflight', async () => {
@@ -172,7 +172,7 @@ describe('Server Endpoints', () => {
   });
 
   test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
-    const longPath = '/' + 'a'.repeat(250);
+    const longPath = `/${'a'.repeat(250)}`;
     const { status } = await agent.get(longPath);
     expect(status).toBe(200);
   });
@@ -208,5 +208,30 @@ describe('Server Endpoints', () => {
   test('GET request with special characters in path handles safely', async () => {
     const { status } = await agent.get('/path/with/special/#chars');
     expect([200, 404]).toContain(status);
+  });
+
+  test('OPTIONS /api/reservations responds correctly to CORS preflight', async () => {
+    const { status, headers } = await agent
+      .options('/api/reservations')
+      .set('Origin', 'http://example.com')
+      .set('Access-Control-Request-Method', 'POST');
+    expect(status).toBe(204);
+    expect(headers['access-control-allow-origin']).toBe('*');
+  });
+
+  test('POST /api/reservations with malformed JSON body returns 400 Bad Request', async () => {
+    const { status } = await agent
+      .post('/api/reservations')
+      .set('Content-Type', 'application/json')
+      .send('{"bad_json":');
+    expect(status).toBe(400);
+  });
+
+  test('GET /api/health with X-Forwarded-For header handles safely and returns status ok', async () => {
+    const { status, body } = await agent
+      .get('/api/health')
+      .set('X-Forwarded-For', '203.0.113.195');
+    expect(status).toBe(200);
+    expect(body).toEqual({ status: 'ok' });
   });
 });
