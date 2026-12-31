@@ -54,7 +54,7 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health does not contain unnecessary headers', async () => {
     const { headers } = await agent.get('/api/health');
-    expect(headers['etag']).toBeDefined();
+    expect(headers.etag).toBeDefined();
   });
 
   test('OPTIONS /api/health responds correctly to cors preflight', async () => {
@@ -172,7 +172,7 @@ describe('Server Endpoints', () => {
   });
 
   test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
-    const longPath = '/' + 'a'.repeat(250);
+    const longPath = `/${'a'.repeat(250)}`;
     const { status } = await agent.get(longPath);
     expect(status).toBe(200);
   });
