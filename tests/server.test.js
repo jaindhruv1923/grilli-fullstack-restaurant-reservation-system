@@ -281,4 +281,24 @@ describe('Server Endpoints', () => {
       .send([]);
     expect(status).not.toBe(400);
   });
+
+  test('GET /api/health with Cookie header handles request gracefully', async () => {
+    const { status, body } = await agent
+      .get(HEALTH_ENDPOINT)
+      .set('Cookie', 'session=abc123xyz');
+    expect(status).toBe(200);
+    expect(body).toEqual(HEALTH_OK_BODY);
+  });
+
+  test('GET request with relative dot-dot path segments serves SPA fallback', async () => {
+    const { status } = await agent.get('/foo/../bar');
+    expect(status).toBe(200);
+  });
+
+  test('GET /api/health with If-None-Match header handles cache validation', async () => {
+    const res1 = await agent.get(HEALTH_ENDPOINT);
+    const etag = res1.headers.etag;
+    const res2 = await agent.get(HEALTH_ENDPOINT).set('If-None-Match', etag);
+    expect([200, 304]).toContain(res2.status);
+  });
 });
