@@ -257,4 +257,28 @@ describe('Server Endpoints', () => {
       .send({});
     expect(status).not.toBe(400);
   });
+
+  test('GET /api/health with Accept-Language header handles request gracefully', async () => {
+    const { status, body } = await agent
+      .get(HEALTH_ENDPOINT)
+      .set('Accept-Language', 'en-US,en;q=0.9');
+    expect(status).toBe(200);
+    expect(body).toEqual(HEALTH_OK_BODY);
+  });
+
+  test('GET /api/health with Cache-Control header returns status 200 and ok status', async () => {
+    const { status, body } = await agent
+      .get(HEALTH_ENDPOINT)
+      .set('Cache-Control', 'no-cache');
+    expect(status).toBe(200);
+    expect(body).toEqual(HEALTH_OK_BODY);
+  });
+
+  test('POST request with JSON array body to /api/reservations does not trigger 400 bad request', async () => {
+    const { status } = await agent
+      .post('/api/reservations')
+      .set('Content-Type', 'application/json')
+      .send([]);
+    expect(status).not.toBe(400);
+  });
 });
