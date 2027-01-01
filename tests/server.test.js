@@ -11,15 +11,17 @@ const app = require('../backend/server');
  */
 describe('Server Endpoints', () => {
   const agent = request(app);
+  const HEALTH_ENDPOINT = '/api/health';
+  const HEALTH_OK_BODY = { status: 'ok' };
 
   beforeAll(() => {
     expect(app).toBeDefined();
   });
 
   test('GET /api/health returns status ok', async () => {
-    const { status, body } = await agent.get('/api/health');
+    const { status, body } = await agent.get(HEALTH_ENDPOINT);
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok' });
+    expect(body).toEqual(HEALTH_OK_BODY);
   });
 
   test('GET /api/nonexistent returns fallback index or appropriate response', async () => {
@@ -33,12 +35,12 @@ describe('Server Endpoints', () => {
   });
 
   test('x-powered-by header is disabled for security', async () => {
-    const { headers } = await agent.get('/api/health');
+    const { headers } = await agent.get(HEALTH_ENDPOINT);
     expect(headers['x-powered-by']).toBeUndefined();
   });
 
   test('GET /api/health includes application/json content-type header', async () => {
-    const { headers } = await agent.get('/api/health');
+    const { headers } = await agent.get(HEALTH_ENDPOINT);
     expect(headers['content-type']).toMatch(/json/);
   });
 
@@ -48,49 +50,49 @@ describe('Server Endpoints', () => {
   });
 
   test('HEAD /api/health responds correctly to head requests', async () => {
-    const { status } = await agent.head('/api/health');
+    const { status } = await agent.head(HEALTH_ENDPOINT);
     expect(status).toBe(200);
   });
 
   test('GET /api/health does not contain unnecessary headers', async () => {
-    const { headers } = await agent.get('/api/health');
+    const { headers } = await agent.get(HEALTH_ENDPOINT);
     expect(headers.etag).toBeDefined();
   });
 
   test('OPTIONS /api/health responds correctly to cors preflight', async () => {
-    const { status } = await agent.options('/api/health');
+    const { status } = await agent.options(HEALTH_ENDPOINT);
     expect(status).toBe(204);
   });
 
   test('POST /api/health handles method not allowed appropriately', async () => {
-    const { status } = await agent.post('/api/health');
+    const { status } = await agent.post(HEALTH_ENDPOINT);
     expect(status).toBe(404);
   });
 
   test('PUT /api/health handles unsupported methods gracefully', async () => {
-    const { status } = await agent.put('/api/health');
+    const { status } = await agent.put(HEALTH_ENDPOINT);
     expect(status).toBe(404);
   });
 
   test('DELETE /api/health returns 404 status for unsupported method', async () => {
-    const { status } = await agent.delete('/api/health');
+    const { status } = await agent.delete(HEALTH_ENDPOINT);
     expect(status).toBe(404);
   });
 
   test('CORS header access-control-allow-origin is set to wildcard', async () => {
-    const { headers } = await agent.get('/api/health');
+    const { headers } = await agent.get(HEALTH_ENDPOINT);
     expect(headers['access-control-allow-origin']).toBe('*');
   });
 
   test('GET /api/health ignores query parameters and returns status ok', async () => {
-    const { status, body } = await agent.get('/api/health?test=1&debug=true');
+    const { status, body } = await agent.get(`${HEALTH_ENDPOINT}?test=1&debug=true`);
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok' });
+    expect(body).toEqual(HEALTH_OK_BODY);
   });
 
   test('POST request with malformed JSON body returns 400 Bad Request', async () => {
     const { status } = await agent
-      .post('/api/health')
+      .post(HEALTH_ENDPOINT)
       .set('Content-Type', 'application/json')
       .send('{"invalid_json": ');
     expect(status).toBe(400);
@@ -98,7 +100,7 @@ describe('Server Endpoints', () => {
 
   test('OPTIONS request with Origin header responds with allowed origin CORS header', async () => {
     const { status, headers } = await agent
-      .options('/api/health')
+      .options(HEALTH_ENDPOINT)
       .set('Origin', 'http://example.com')
       .set('Access-Control-Request-Method', 'GET');
     expect(status).toBe(204);
@@ -116,7 +118,7 @@ describe('Server Endpoints', () => {
   });
 
   test('PATCH /api/health returns 404 status for unsupported method', async () => {
-    const { status } = await agent.patch('/api/health');
+    const { status } = await agent.patch(HEALTH_ENDPOINT);
     expect(status).toBe(404);
   });
 
@@ -148,7 +150,7 @@ describe('Server Endpoints', () => {
   });
 
   test('TRACE /api/health returns 404 status for unsupported method', async () => {
-    const { status } = await agent.trace('/api/health');
+    const { status } = await agent.trace(HEALTH_ENDPOINT);
     expect(status).toBe(404);
   });
 
@@ -166,9 +168,9 @@ describe('Server Endpoints', () => {
   });
 
   test('GET /api/health with custom user-agent header handles successfully', async () => {
-    const { status, body } = await agent.get('/api/health').set('User-Agent', 'CustomTestAgent/1.0');
+    const { status, body } = await agent.get(HEALTH_ENDPOINT).set('User-Agent', 'CustomTestAgent/1.0');
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok' });
+    expect(body).toEqual(HEALTH_OK_BODY);
   });
 
   test('GET request with extremely long path handles gracefully and serves SPA fallback', async () => {
@@ -184,10 +186,10 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health with Accept application/json header returns status 200 and json body', async () => {
     const { status, body } = await agent
-      .get('/api/health')
+      .get(HEALTH_ENDPOINT)
       .set('Accept', 'application/json');
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok' });
+    expect(body).toEqual(HEALTH_OK_BODY);
   });
 
   test('DELETE request to non-api SPA route returns 404', async () => {
@@ -201,7 +203,7 @@ describe('Server Endpoints', () => {
   });
 
   test('GET request with empty accept header handles properly', async () => {
-    const { status } = await agent.get('/api/health').set('Accept', '');
+    const { status } = await agent.get(HEALTH_ENDPOINT).set('Accept', '');
     expect(status).toBe(200);
   });
 
@@ -229,10 +231,10 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health with X-Forwarded-For header handles safely and returns status ok', async () => {
     const { status, body } = await agent
-      .get('/api/health')
+      .get(HEALTH_ENDPOINT)
       .set('X-Forwarded-For', '203.0.113.195');
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok' });
+    expect(body).toEqual(HEALTH_OK_BODY);
   });
 
   test('PATCH request to non-api SPA route returns 404 since SPA fallback only matches GET', async () => {
@@ -242,10 +244,10 @@ describe('Server Endpoints', () => {
 
   test('GET /api/health with Authorization header handles request gracefully', async () => {
     const { status, body } = await agent
-      .get('/api/health')
+      .get(HEALTH_ENDPOINT)
       .set('Authorization', 'Bearer fake-token-123');
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok' });
+    expect(body).toEqual(HEALTH_OK_BODY);
   });
 
   test('POST /api/reservations with empty JSON object body does not trigger 400 bad request', async () => {
